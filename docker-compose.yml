@@ -1,0 +1,30 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: attireiq-postgres
+    environment:
+      POSTGRES_DB: attireiq
+      POSTGRES_USER: attireiq_user
+      POSTGRES_PASSWORD: attireiq_password
+    ports:
+      - "5432:5432"
+
+  redis:
+    image: redis:7-alpine
+    container_name: attireiq-redis
+    ports:
+      - "6379:6379"
+
+  backend:
+    build: .
+    container_name: attireiq-backend
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql+asyncpg://attireiq_user:attireiq_password@postgres:5432/attireiq
+      - REDIS_URL=redis://redis:6379/0
+    depends_on:
+      - postgres
+      - redis
